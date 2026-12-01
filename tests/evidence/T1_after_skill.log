@@ -1,0 +1,29 @@
+﻿=== after $taipa-heritage-view invocation ===
+
+> taipa-heritage-view@1.0.0 render:all
+> node scripts/render-all.mjs
+
+
+[render] plan.json -> 01_plan.png
+{"input":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\model.3dm","view":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\views\\plan.json","output":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\output\\01_plan.png","width":2000,"height":2000,"supersample":2,"inputSha256":"c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148","outputSha256":"b5de00558cbf0169cddb940e33c975922ae4d81332d1c17ecbc83ebc257d92bf","geometryHash":"7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851","camera":{"type":"ortho","projection":"plan","center":[-14,8,0],"worldHeight":58,"eye":[-14,8,900],"target":null},"sun":{"azimuth":225,"altitude":38},"counts":{"solids":58,"triangles":1376,"people":12,"trees":7},"anchors":[{"name":"temple","world":[2.7,13,7],"screen":[1576,828]},{"name":"beacon","world":[-37.4,13.4,73.8],"screen":[193,814]},{"name":"court","world":[7,8,6.8],"screen":[1724,1000]},{"name":"tower","world":[-27,24,58],"screen":[552,448]}],"generatedAt":"2026-12-01T17:59:30.158Z"}
+
+[render] axo.json -> 02_axo.png
+{"input":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\model.3dm","view":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\views\\axo.json","output":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\output\\02_axo.png","width":2000,"height":1500,"supersample":2,"inputSha256":"c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148","outputSha256":"dab5e5a129686ecb7e4bb1800813a591abf1a5038ce74f1976b659db6543d928","geometryHash":"7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851","camera":{"type":"ortho","projection":"axo","center":[-14,6,36],"worldHeight":95,"eye":[686.5406291787571,-398.45732083462497,430.5340321101697],"target":null},"sun":{"azimuth":235,"altitude":38},"counts":{"solids":58,"triangles":6704,"people":10,"trees":6},"anchors":[{"name":"temple","world":[2.7,13,7],"screen":[1228,1237]},{"name":"beacon","world":[-37.4,13.4,73.8],"screen":[916,48]},{"name":"court","world":[7,8,6.8],"screen":[1193,1283]},{"name":"tower","world":[-27,24,58],"screen":[1144,298]}],"generatedAt":"2026-12-01T17:59:32.223Z"}
+
+[render] elevation.json -> 03_elevation.png
+{"input":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\model.3dm","view":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\views\\elevation.json","output":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\output\\03_elevation.png","width":2000,"height":1500,"supersample":2,"inputSha256":"c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148","outputSha256":"cf6e9de71e8a025a95b8b48026cd5348e8f961177fcc4fb50681b2dd9cb623e9","geometryHash":"7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851","camera":{"type":"ortho","projection":"elevation","center":[-6,8,38],"worldHeight":82,"eye":[894,8.000000000000055,38],"target":null},"sun":{"azimuth":125,"altitude":24},"counts":{"solids":58,"triangles":5092,"people":7,"trees":3},"anchors":[{"name":"temple","world":[2.7,13,7],"screen":[1091,1317]},{"name":"beacon","world":[-37.4,13.4,73.8],"screen":[1099,95]},{"name":"court","world":[7,8,6.8],"screen":[1000,1321]},{"name":"tower","world":[-27,24,58],"screen":[1293,384]}],"generatedAt":"2026-12-01T17:59:33.007Z"}
+
+[render] perspective.json -> 04_perspective.png
+{"input":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\model.3dm","view":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\input\\views\\perspective.json","output":"D:\\大二\\Final_Project\\taipa-heritage-view\\examples\\output\\04_perspective.png","width":2000,"height":1250,"supersample":2,"inputSha256":"c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148","outputSha256":"368f5bcb52d9795ea129a85a765e44b226317350eda723ab756417560499ebeb","geometryHash":"7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851","camera":{"type":"perspective","projection":"perspective","center":[-14.040432811032296,7.862515837665258,37.23089869263375],"worldHeight":null,"eye":[10.5,21.5,8.6],"target":[-2,13,11.5]},"sun":{"azimuth":235,"altitude":30},"counts":{"solids":58,"triangles":3976,"people":5,"trees":2},"anchors":[{"name":"temple","world":[2.7,13,7],"screen":[722,1013]},{"name":"beacon","world":[-37.4,13.4,73.8],"screen":[1410,-504]},{"name":"court","world":[7,8,6.8],"screen":[-41,1049]},{"name":"tower","world":[-27,24,58],"screen":[1680,-636]}],"generatedAt":"2026-12-01T17:59:34.592Z"}
+
+[done] four views rendered
+
+> taipa-heritage-view@1.0.0 verify
+> node scripts/verify.mjs
+
+PASS 01_plan.png: 2000×2000, 1376 tris, 12 people
+PASS 02_axo.png: 2000×1500, 6704 tris, 10 people
+PASS 03_elevation.png: 2000×1500, 5092 tris, 7 people
+PASS 04_perspective.png: 2000×1250, 3976 tris, 5 people
+PASS geometry hash identical across 4 views: 7b46e8918b33…
+
