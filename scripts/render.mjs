@@ -69,19 +69,20 @@ const layersT = model.layers()
 const layerName = i => layersT.get(i)?.name ?? String(i)
 
 const PALETTE = {
-  building: linColor(hex('#d8d2c6')),
-  context: linColor(hex('#bdb6a8')),
-  open: linColor(hex('#6f9f95')),
+  building: linColor(hex('#f4f0e8')),
+  context: linColor(hex('#e5e0d7')),
+  open: linColor(hex('#7aa79d')),
   special: linColor(hex('#c08a4a')),
-  earth: linColor(hex('#9c9080')),
-  ground: linColor(hex('#b9b0a1')),
+  earth: linColor(hex('#c6beb0')),
+  ground: linColor(hex('#d9d3c7')),
 }
 const ACCENT = {
-  openTop: linColor(hex('#6f9f95')),
-  openSide: linColor(hex('#cec8bb')),
+  openTop: linColor(hex('#7aa79d')),
+  openSide: linColor(hex('#e6e0d5')),
   specialTop: linColor(hex('#d2a05e')),
   specialSide: linColor(hex('#b98345')),
-  contextRoof: linColor(hex('#b5afa2')),
+  contextRoof: linColor(hex('#dcd6cc')),
+  buildingRoof: linColor(hex('#e9e4da')),
 }
 const FLAT = {
   buildingTop: hex('#3d3e3a'),
@@ -95,6 +96,18 @@ const FLAT = {
   ground: hex('#eae4d8'),
   earth: hex('#d8d0c1'),
   baseLine: hex('#5a544c'),
+}
+const DC = {
+  building: linColor(hex('#6f7b86')),
+  buildingRoof: linColor(hex('#343c44')),
+  context: linColor(hex('#59636c')),
+  contextRoof: linColor(hex('#414a52')),
+  openTop: linColor(hex('#3f7c74')),
+  openSide: linColor(hex('#6b8a84')),
+  specialTop: linColor(hex('#b8783f')),
+  specialSide: linColor(hex('#8a5a30')),
+  ground: linColor(hex('#262d35')),
+  earth: linColor(hex('#1b2127')),
 }
 function baseColorFor(lname) {
   if (lname === 'buildings01') return PALETTE.building
@@ -161,6 +174,7 @@ try {
   process.exit(2)
 }
 const FLAT_MODE = view.style === 'flat'
+const DUSK_MODE = view.mood === 'dusk'
 const CLIP_Y = typeof view.clipY === 'number' ? view.clipY : null
 if (!['ortho', 'perspective'].includes(view.type)) {
   console.error('[error] view.type must be "ortho" or "perspective"')
@@ -172,14 +186,14 @@ if (view.type === 'perspective' && (!Array.isArray(view.eye) || !Array.isArray(v
 }
 const groundZ = view.groundZ ?? (bbox.min[2] + 0.02)
 const center = view.center ?? [(bbox.min[0] + bbox.max[0]) / 2, (bbox.min[1] + bbox.max[1]) / 2, (bbox.min[2] + bbox.max[2]) / 2]
-const sunAz = ((view.sun?.azimuth ?? 225) * Math.PI) / 180
-const sunAlt = ((view.sun?.altitude ?? 38) * Math.PI) / 180
+const sunAz = ((view.sun?.azimuth ?? (DUSK_MODE ? 250 : 225)) * Math.PI) / 180
+const sunAlt = ((view.sun?.altitude ?? (DUSK_MODE ? 12 : 38)) * Math.PI) / 180
 const sunDir = V.norm([Math.sin(sunAz) * Math.cos(sunAlt), Math.cos(sunAz) * Math.cos(sunAlt), Math.sin(sunAlt)])
-const sunColor = linColor(hex(view.sun?.color ?? '#ffe7c2'))
-const sunIntensity = view.sun?.intensity ?? 2.8
-const skyZenith = linColor(hex(view.sky?.zenith ?? '#8fb0c9'))
-const skyHorizon = linColor(hex(view.sky?.horizon ?? '#f0e2cf'))
-const ambientIntensity = view.sky?.ambient ?? 0.42
+const sunColor = linColor(hex(view.sun?.color ?? (DUSK_MODE ? '#ffb36b' : '#fff3e2')))
+const sunIntensity = view.sun?.intensity ?? (DUSK_MODE ? 2.0 : 1.55)
+const skyZenith = linColor(hex(view.sky?.zenith ?? (DUSK_MODE ? '#17263a' : '#a8c1d3')))
+const skyHorizon = linColor(hex(view.sky?.horizon ?? (DUSK_MODE ? '#e8a97a' : '#f2eadf')))
+const ambientIntensity = view.sky?.ambient ?? (DUSK_MODE ? 0.64 : 0.74)
 
 function makeCamera() {
   let dir, up, eye
@@ -248,12 +262,19 @@ function faceColor(s, n) {
     if (s.kind === 'special') return top ? FLAT.specialTop : FLAT.specialSide
     return FLAT.contextTop
   }
-  if (s.kind === 'building') return top ? s.roof : s.base
+  if (DUSK_MODE) {
+    if (s.kind === 'building') return top ? DC.buildingRoof : DC.building
+    if (s.kind === 'context') return top ? DC.contextRoof : DC.context
+    if (s.kind === 'open') return top ? DC.openTop : DC.openSide
+    if (s.kind === 'special') return top ? DC.specialTop : DC.specialSide
+    return DC.context
+  }
+  if (s.kind === 'building') return top ? ACCENT.buildingRoof : s.base
   if (s.kind === 'context') return top ? ACCENT.contextRoof : s.base
   if (s.kind === 'open') return top ? ACCENT.openTop : ACCENT.openSide
   if (s.kind === 'special') {
     if (s.height < 10) return top ? ACCENT.specialTop : ACCENT.specialSide
-    return top ? ACCENT.contextRoof : linColor(hex('#d6c9b4'))
+    return top ? linColor(hex('#d9c1a0')) : linColor(hex('#cfae86'))
   }
   return s.base
 }
@@ -283,8 +304,8 @@ for (const s of solidsRaw) {
   const pad = 280
   const x0 = center[0] - pad, x1 = center[0] + pad, y0 = center[1] - pad, y1 = center[1] + pad
   const zt = groundZ, zb = groundZ - 2.0
-  const gcol = FLAT_MODE ? FLAT.ground : PALETTE.ground
-  const ecol = FLAT_MODE ? FLAT.earth : PALETTE.earth
+  const gcol = FLAT_MODE ? FLAT.ground : DUSK_MODE ? DC.ground : PALETTE.ground
+  const ecol = FLAT_MODE ? FLAT.earth : DUSK_MODE ? DC.earth : PALETTE.earth
   addQuad([x0, y0, zt], [x1, y0, zt], [x1, y1, zt], [x0, y1, zt], gcol, 'ground')
   addQuad([x0, y0, zb], [x1, y0, zb], [x1, y1, zb], [x0, y1, zb], ecol, 'earth')
   addQuad([x0, y0, zb], [x1, y0, zb], [x1, y0, zt], [x0, y0, zt], ecol, 'earth')
@@ -330,16 +351,16 @@ function addSphere(cx, cy, cz, rx, ry, rz, color, kind = 'person') {
 }
 
 const peopleDefaults = view.people ?? []
-const personPalette = ['#4c5560', '#7d5a4f', '#5c6b5a', '#8a8378', '#3f4a54', '#a06a5a', '#6b7280'].map(h => linColor(hex(h)))
+const personPalette = ['#2b2f33', '#3a3f43', '#24282c', '#4a4f52', '#33383c', '#2f3438', '#41464a'].map(h => linColor(hex(h)))
 for (let i = 0; i < peopleDefaults.length; i++) {
   if (FLAT_MODE) break
   const p = peopleDefaults[i]
   const h = p.height ?? 1.72
   const k = h / 1.72
   const z = (p.z ?? groundZ) + 0.02
-  const col = personPalette[i % personPalette.length]
-  const skin = linColor(hex('#c9a184'))
-  const legCol = linColor(hex('#3c3f44'))
+  const col = DUSK_MODE ? linColor(hex('#15181b')) : personPalette[i % personPalette.length]
+  const skin = DUSK_MODE ? linColor(hex('#4a3428')) : linColor(hex('#b98d70'))
+  const legCol = DUSK_MODE ? linColor(hex('#0f1214')) : linColor(hex('#1e2124'))
   const { x, y } = p
   addCylinder(x - 0.09 * k, y, z, z + 0.84 * k, 0.075 * k, 0.065 * k, legCol, 6)
   addCylinder(x + 0.09 * k, y, z, z + 0.84 * k, 0.075 * k, 0.065 * k, legCol, 6)
@@ -357,8 +378,8 @@ for (const t of view.trees ?? []) {
   const { x, y } = t
   const z = t.z ?? groundZ
   const s = t.scale ?? 1
-  addCylinder(x, y, z, z + 2.6 * s, 0.13 * s, 0.10 * s, linColor(hex('#6e5b48')), 6, 'tree')
-  const greens = ['#6d8a64', '#5f7d59', '#7b966e'].map(h => linColor(hex(h)))
+  addCylinder(x, y, z, z + 2.6 * s, 0.13 * s, 0.10 * s, linColor(hex(DUSK_MODE ? '#2a211b' : '#6e5b48')), 6, 'tree')
+  const greens = (DUSK_MODE ? ['#223028', '#2b3a2f', '#1d2a23'] : ['#6d8a64', '#5f7d59', '#7b966e']).map(h => linColor(hex(h)))
   addSphere(x, y, z + 3.5 * s, 1.25 * s, 1.15 * s, 1.35 * s, greens[0], 'tree')
   addSphere(x + 0.7 * s, y + 0.25 * s, z + 4.2 * s, 0.95 * s, 0.9 * s, 1.0 * s, greens[1], 'tree')
   addSphere(x - 0.6 * s, y - 0.3 * s, z + 4.1 * s, 0.9 * s, 0.85 * s, 0.95 * s, greens[2], 'tree')
@@ -433,6 +454,76 @@ function shadowAt(p) {
 if (!FLAT_MODE) buildShadowMap()
 
 /* ------------------------- shading ------------------------- */
+function shadeDusk(p, nIn, base, kind) {
+  let n = nIn
+  if (V.dot(n, cam.dir) > 0) n = [-n[0], -n[1], -n[2]]
+  const nz = n[2]
+  const sky = 0.35 + 0.65 * (nz * 0.5 + 0.5)
+  const ndl = Math.max(V.dot(n, sunDir), 0)
+  const sh = ndl > 0 ? shadowAt(V.add(p, V.mul(n, 0.14))) : 0
+  const sun = ndl * sh * sunIntensity
+  const amb = ambientIntensity
+  let r = base[0] * (sun * sunColor[0] + amb * (0.42 * sky + 0.12))
+  let g = base[1] * (sun * sunColor[1] + amb * (0.44 * sky + 0.13))
+  let b = base[2] * (sun * sunColor[2] + amb * (0.55 * sky + 0.16))
+
+  if (kind === 'building' || kind === 'context') {
+    const h = Math.max(0, p[2] - groundZ)
+    const ao = 0.48 + 0.52 * smooth(0, 9, h)
+    r *= ao; g *= ao; b *= ao
+  }
+
+  // lit windows: a legible facade grid, only on vertical building faces
+  if (kind === 'building' && Math.abs(nz) < 0.55) {
+    const u = Math.abs(n[0]) > Math.abs(n[1]) ? p[1] : p[0]
+    const v = p[2] - groundZ
+    if (v > 2.4) {
+      const cw = 2.8, ch = 3.4
+      const iu = Math.floor(u / cw), iv = Math.floor(v / ch)
+      const fu = u / cw - iu, fv = v / ch - iv
+      const frame = fu < 0.10 || fu > 0.90 || fv < 0.14 || fv > 0.86
+      if (frame) {
+        r *= 0.52; g *= 0.54; b *= 0.60
+      } else {
+        const lit = hash2(iu * 1.73 + iv * 0.31, iv * 2.17 + iu * 0.53)
+        if (lit > 0.60) {
+          const warmth = 0.65 + 0.35 * hash2(iu * 0.7, iv * 1.1)
+          r = r * 0.22 + 1.55 * warmth
+          g = g * 0.20 + 0.92 * warmth
+          b = b * 0.18 + 0.48 * warmth
+        } else {
+          r *= 0.26; g *= 0.29; b *= 0.37
+        }
+      }
+    }
+  }
+
+  // the cultural beacon gets a fine vertical rhythm of warm fins
+  if (kind === 'special' && Math.abs(nz) < 0.55 && p[2] > groundZ + 10) {
+    const fin = 0.5 + 0.5 * Math.sin((p[0] + p[1]) * 4.2 + p[2] * 0.09)
+    const l = 0.55 + 0.65 * fin
+    r = r * 0.55 + 1.05 * l
+    g = g * 0.45 + 0.62 * l
+    b = b * 0.35 + 0.30 * l
+  }
+
+  if (kind === 'ground') {
+    const gr = 0.94 + 0.06 * hash2(Math.floor(p[0] * 0.7), Math.floor(p[1] * 0.7))
+    const dx = (p[0] - center[0]) / 85, dy = (p[1] - center[1]) / 85
+    const fall = 1 - 0.16 * Math.min(1, dx * dx + dy * dy)
+    r *= gr * fall; g *= gr * fall; b *= gr * fall
+  }
+
+  if (view.type === 'perspective') {
+    const dist = V.len(V.sub(p, cam.eye))
+    const fog = smooth(90, 360, dist) * 0.42
+    r = r * (1 - fog) + skyHorizon[0] * 0.32 * fog
+    g = g * (1 - fog) + skyHorizon[1] * 0.32 * fog
+    b = b * (1 - fog) + skyHorizon[2] * 0.32 * fog
+  }
+  return [lut(r), lut(g), lut(b)]
+}
+
 function shadeAt(p, nIn, base, kind) {
   if (FLAT_MODE) {
     if (kind === 'ground') {
@@ -441,6 +532,7 @@ function shadeAt(p, nIn, base, kind) {
     }
     return base
   }
+  if (DUSK_MODE) return shadeDusk(p, nIn, base, kind)
   let n = nIn
   if (V.dot(n, cam.dir) > 0) n = [-n[0], -n[1], -n[2]]
   const nz = n[2]
@@ -496,12 +588,25 @@ for (let y = 0; y < RH; y++) {
     lut(skyHorizon[1] + (skyZenith[1] - skyHorizon[1]) * t),
     lut(skyHorizon[2] + (skyZenith[2] - skyHorizon[2]) * t),
   ]
-  for (let x = 0; x < RW; x++) { const k = (y * RW + x) * 3; colorBuf[k] = c[0]; colorBuf[k + 1] = c[1]; colorBuf[k + 2] = c[2] }
+  for (let x = 0; x < RW; x++) {
+    const k = (y * RW + x) * 3
+    let c0 = c[0], c1 = c[1], c2 = c[2]
+    if (DUSK_MODE && view.type === 'perspective') {
+      const vx = (x - CX) / pixelScale, vy = (CY - y) / pixelScale
+      const ray = V.norm(V.add(V.mul(cam.right, vx), V.add(V.mul(cam.up2, vy), cam.dir)))
+      const s = Math.max(V.dot(ray, sunDir), 0)
+      const glow = Math.pow(s, 80) * 1.35 + Math.pow(s, 7) * 0.10
+      c0 = Math.min(1, c0 + lut(sunColor[0] * glow))
+      c1 = Math.min(1, c1 + lut(sunColor[1] * glow))
+      c2 = Math.min(1, c2 + lut(sunColor[2] * glow))
+    }
+    colorBuf[k] = c0; colorBuf[k + 1] = c1; colorBuf[k + 2] = c2
+  }
 }
 // elevation backdrop below the ground line
 if (view.projection === 'elevation' && view.type !== 'perspective') {
   const gy = projectView(toView([center[0], center[1], groundZ]))[1]
-  const earth = linColor(hex('#cfc7b8'))
+  const earth = DUSK_MODE ? DC.earth : linColor(hex('#cfc7b8'))
   for (let y = Math.max(0, Math.ceil(gy)); y < RH; y++) {
     const t = smooth(0, 1, (y - gy) / (RH * 0.5))
     const c = [lut(earth[0] * (0.92 + 0.08 * t)), lut(earth[1] * (0.92 + 0.08 * t)), lut(earth[2] * (0.92 + 0.08 * t))]
@@ -541,6 +646,7 @@ function drawScreen(a, b, c, t) {
   if (Math.abs(area) < 1e-8) return
   const iza = 1 / a[2], izb = 1 / b[2], izc = 1 / c[2]
   const perPixel = t.kind === 'ground'
+  const facade = !FLAT_MODE && !DUSK_MODE && (t.kind === 'building' || t.kind === 'context' || t.kind === 'special')
   const flat = perPixel ? null : shadeFlat(t)
   for (let y = minY; y <= maxY; y++) {
     const py = y + 0.5
@@ -559,6 +665,18 @@ function drawScreen(a, b, c, t) {
       if (perPixel) {
         const col = shadeAt(worldAt(px, py, 1 / iz), [0, 0, 1], t.color, 'ground')
         colorBuf[o] = col[0]; colorBuf[o + 1] = col[1]; colorBuf[o + 2] = col[2]
+      } else if (facade) {
+        const p = worldAt(px, py, 1 / iz)
+        const h = Math.max(0, p[2] - groundZ)
+        const ao = 0.72 + 0.28 * smooth(0, 16, h)
+        const f = ((h % 3.4) + 3.4) % 3.4
+        const band = Math.min(f, 3.4 - f) < 0.06 ? 0.98 : 1
+        const u = Math.abs(t.n[0]) > Math.abs(t.n[1]) ? p[1] : p[0]
+        const fu = ((u % 2.8) + 2.8) % 2.8
+        const mull = Math.min(fu, 2.8 - fu) < 0.05 ? 0.978 : 1
+        let m = ao * band * mull
+        if (t.kind === 'special' && h > 10) m *= 0.95 + 0.08 * (0.5 + 0.5 * Math.sin((p[0] + p[1]) * 3.2 + p[2] * 0.05))
+        colorBuf[o] = flat[0] * m; colorBuf[o + 1] = flat[1] * m; colorBuf[o + 2] = flat[2] * m
       } else {
         colorBuf[o] = flat[0]; colorBuf[o + 1] = flat[1]; colorBuf[o + 2] = flat[2]
       }
@@ -567,6 +685,50 @@ function drawScreen(a, b, c, t) {
 }
 
 for (const t of tris) drawTri(t)
+
+if (FLAT_MODE && view.projection === 'plan' && view.outlines !== false) drawPlanOutlines()
+
+function drawPlanOutlines() {
+  const col = [0.965, 0.945, 0.900]
+  const blend = (x, y, a) => {
+    if (x < 0 || y < 0 || x >= RW || y >= RH) return
+    const k = (y * RW + x) * 3
+    colorBuf[k] = colorBuf[k] * (1 - a) + col[0] * a
+    colorBuf[k + 1] = colorBuf[k + 1] * (1 - a) + col[1] * a
+    colorBuf[k + 2] = colorBuf[k + 2] * (1 - a) + col[2] * a
+  }
+  const line = (a, b, w = 1.2) => {
+    if (!a || !b) return
+    const n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))
+    if (n > 2500) return
+    for (let i = 0; i <= n; i++) {
+      const t = i / n
+      const x = Math.round(a[0] + (b[0] - a[0]) * t), y = Math.round(a[1] + (b[1] - a[1]) * t)
+      for (let dy = 0; dy < w; dy++) for (let dx = 0; dx < w; dx++) blend(x + dx, y + dy, 0.85)
+    }
+  }
+  for (const s of solidsRaw) {
+    const v = s.verts, idx = s.idx, zt = s.max[2]
+    const edges = new Map()
+    for (let k = 0; k < idx.length; k += 3) {
+      const ia = idx[k], ib = idx[k + 1], ic = idx[k + 2]
+      if (v[ia * 3 + 2] < zt - 0.12 || v[ib * 3 + 2] < zt - 0.12 || v[ic * 3 + 2] < zt - 0.12) continue
+      const ids = [ia, ib, ic]
+      for (let e = 0; e < 3; e++) {
+        const p = ids[e], q = ids[(e + 1) % 3]
+        const key = p < q ? `${p}-${q}` : `${q}-${p}`
+        edges.set(key, (edges.get(key) || 0) + 1)
+      }
+    }
+    for (const [key, count] of edges) {
+      if (count !== 1) continue
+      const [i, j] = key.split('-').map(Number)
+      const a = project([v[i * 3], v[i * 3 + 1], zt + 0.03])
+      const b = project([v[j * 3], v[j * 3 + 1], zt + 0.03])
+      line(a, b, 1)
+    }
+  }
+}
 
 /* ------------------------- edge lines ------------------------- */
 if (!FLAT_MODE && view.edges !== false) {

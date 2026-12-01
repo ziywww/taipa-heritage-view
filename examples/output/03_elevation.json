@@ -6,7 +6,7 @@
   "height": 1500,
   "supersample": 2,
   "inputSha256": "c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148",
-  "outputSha256": "cf6e9de71e8a025a95b8b48026cd5348e8f961177fcc4fb50681b2dd9cb623e9",
+  "outputSha256": "e77102b0b793fd62e1bc58b458a1e95ae4c93e07338cfbedb5380ecd39526e02",
   "geometryHash": "7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851",
   "camera": {
     "type": "ortho",
@@ -14,13 +14,13 @@
     "center": [
       -6,
       8,
-      38
+      37
     ],
     "worldHeight": 82,
     "eye": [
       894,
       8.000000000000055,
-      38
+      37
     ],
     "target": null
   },
@@ -30,9 +30,9 @@
   },
   "counts": {
     "solids": 58,
-    "triangles": 5092,
+    "triangles": 3952,
     "people": 7,
-    "trees": 3
+    "trees": 0
   },
   "anchors": [
     {
@@ -44,7 +44,7 @@
       ],
       "screen": [
         1091,
-        1317
+        1299
       ]
     },
     {
@@ -56,7 +56,7 @@
       ],
       "screen": [
         1099,
-        95
+        77
       ]
     },
     {
@@ -68,7 +68,7 @@
       ],
       "screen": [
         1000,
-        1321
+        1302
       ]
     },
     {
@@ -80,9 +80,9 @@
       ],
       "screen": [
         1293,
-        384
+        366
       ]
     }
   ],
-  "generatedAt": "2026-12-01T17:59:33.007Z"
+  "generatedAt": "2026-12-01T18:22:09.252Z"
 }

@@ -6,7 +6,7 @@
   "height": 1250,
   "supersample": 2,
   "inputSha256": "c13c6fea6b5dd9983321f156412efe0c6fb3bddbf9b1656d87b723e61fee2148",
-  "outputSha256": "368f5bcb52d9795ea129a85a765e44b226317350eda723ab756417560499ebeb",
+  "outputSha256": "9cc837c97541c3047ca7e41fb6747ee5661739b5b617ff0a93765f1b896ae920",
   "geometryHash": "7b46e8918b3349ed365515f0d538cd3bc1edd9f1815853a0de802430205e7851",
   "camera": {
     "type": "perspective",
@@ -18,25 +18,25 @@
     ],
     "worldHeight": null,
     "eye": [
-      10.5,
-      21.5,
-      8.6
+      70,
+      -55,
+      42
     ],
     "target": [
-      -2,
-      13,
-      11.5
+      -10,
+      9,
+      33
     ]
   },
   "sun": {
     "azimuth": 235,
-    "altitude": 30
+    "altitude": 35
   },
   "counts": {
     "solids": 58,
-    "triangles": 3976,
-    "people": 5,
-    "trees": 2
+    "triangles": 4320,
+    "people": 8,
+    "trees": 0
   },
   "anchors": [
     {
@@ -47,8 +47,8 @@
         7
       ],
       "screen": [
-        722,
-        1013
+        1167,
+        1025
       ]
     },
     {
@@ -59,8 +59,8 @@
         73.8
       ],
       "screen": [
-        1410,
-        -504
+        837,
+        115
       ]
     },
     {
@@ -71,8 +71,8 @@
         6.8
       ],
       "screen": [
-        -41,
-        1049
+        1159,
+        1066
       ]
     },
     {
@@ -83,10 +83,10 @@
         58
       ],
       "screen": [
-        1680,
-        -636
+        1013,
+        304
       ]
     }
   ],
-  "generatedAt": "2026-12-01T17:59:34.592Z"
+  "generatedAt": "2026-12-01T18:22:10.812Z"
 }
