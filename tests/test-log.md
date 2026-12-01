@@ -196,6 +196,7 @@ node scripts/render.mjs --input examples/input/model.3dm \
   - 人物改成深炭色剪影；立面加淡淡的樓層線與垂直分割。
   - 平面加奶油色屋頂描邊，讓相鄰量體分得開。
 - 結果：四張圖共用同一種「建築模型」語言；量體、人物與公共空間的關係更清楚。
+- 規則：已寫入 `SKILL.md` 的「視覺語言（v1.1）」。
 - 前圖：`tests/evidence/before_dedupe.png`（暖米色舊版）→ `examples/output/*.png`。
 
 ### R5：平面加屋頂描邊

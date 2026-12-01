@@ -1,6 +1,6 @@
 ---
 name: taipa-heritage-view
-description: 以固定的 Rhino .3dm 模型與 view.json 視圖規格，生成一致的 Plan、AXO、Elevation、Perspective PNG；包含 1.72m 人物、樹木、日照陰影、比例尺與可追溯的 run.json。適用於建築/城市設計的固定模型出圖與復測。
+description: 以固定的 Rhino .3dm 模型與 view.json 視圖規格，生成一致的 Plan、AXO、Elevation、Perspective PNG；包含 1.72m 人物、平面樹符號、日照陰影與可追溯的 run.json。適用於建築/城市設計的固定模型出圖與復測。
 ---
 
 # taipa-heritage-view
@@ -51,6 +51,7 @@ description: 以固定的 Rhino .3dm 模型與 view.json 視圖規格，生成�
 - 太陽方位與高度、天空與環境光。
 - 人物位置、朝向、數量；樹木位置與大小。
 - 材質色、屋頂/立面分色、裁切面 `clipY`。
+- 視覺語言：白模／剪影人物／平面描邊／是否放 3D 樹。
 - 圖幅尺寸、supersampling、是否畫 CAD 底線。
 
 ## 執行步驟
@@ -128,6 +129,19 @@ npm run verify
 | Elevation | 正投影 | 3D 人物，腳底接地面或平台 | 天空、地面線、人物尺度 |
 | Perspective | 固定機位 | 3D 人物，近大遠小 | 機位、視線高度、遮擋關係 |
 
+## 視覺語言（v1.1）
+
+本 Skill 的預設輸出是**白色量體模型**，不是照片級渲染。這不是妥協，而是配合量體模型的表達方式：
+
+- **象牙白量體 + 冷灰陰影 + 淡藍天空**：不假裝玻璃、石材或室內光。
+- **3D 圖種不放樹**：AXO / Elevation / Perspective 只留人物；樹只留在 Plan，用樹冠符號。
+- **人物是深炭色剪影**：1.72m，读尺度與活動，不是彩色公仔。
+- **平面加奶油色屋頂描邊**：只描頂面邊界，讓相鄰量體分得開；不改幾何。
+- **AXO 用 `clipY` 切南側量體**：切開 30m 板樓，露出 +6.8m 廟埕平台與空中花園；人物、樹、地面不切。
+- **Perspective 用 46° 空中透視**：讓廟宇、燈塔、廟埕、塔樓四個 anchors 同時入鏡，不用人眼高度硬裁。
+
+這些都屬於「可變」的表現層；`geometryHash` 必須保持不變。
+
 ## 人物規則
 
 - 身高預設 1.72m；`height` 可調，但不得用來假造尺度。
@@ -141,6 +155,7 @@ npm run verify
 - `npm run verify` 全 PASS。
 - 四張圖的 `geometryHash` 相同。
 - 每張至少 5 個人物；Plan 的人物以符号表示。
+- 3D 圖種不出現 3D 樹；Plan 的樹是平面符號。
 - 廟宇、燈塔、廟埕、塔樓四個 anchors 都出現在畫面內（或明確說明被裁切）。
 - `run.json` 的 sha256 與 PNG 一致。
 
